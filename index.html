@@ -323,17 +323,17 @@ function rBrief(l,datum,opm){
 <div class=ct style="left:166.5mm"><b>E-mail:</b><br><small>${e(K.mail)}</small><br><br>KVK. Utrecht &nbsp;<small>${e(K.kvk)}</small><br>ING: <small>${e(K.ing)}</small><br>Rabo: <small>${e(K.rabo)}</small></div>
 <div class=st>${aw(I.club,9,'Gemeente winnaar 2018, 2019 én 2021')}${aw(I.kromme,9,'Winnaar Kromme Rijn Muziekfestijn 2010')}${aw(I.dorp,9,'Mooiste dorpsmoment 2008','<div class=ac style="font-weight:700;font-size:5.4pt">Zilveren Wisselbezem</div>')}${aw(I.erepenning,10,'')}${aw(I.jjt,6,'Onderscheiden met de JJT-prijs 2003')}${aw(I.koninklijk,12,'Onderscheiden met de Koninklijke Erepenning')}</div>
 <div class=tx>
-<div>${e(naam)}</div><div>${e(l.adres||'')}</div><div>${e([l.postcode,l.woonplaats].filter(Boolean).join(' '))}</div>
+<div>${e(naam)}</div><div>${e(l.adres||'')}</div><div>${e([l.postcode,l.woonplaats].filter(Boolean).join('\u00a0\u00a0\u00a0'))}</div>
 <div style="margin-top:15.6mm">Werkhoven, ${e(datum)}</div>
 <div style="margin-top:7.8mm">Beste ${e(l.voornaam)},</div>
 <div style="margin-top:6.6mm">Hierbij bevestigen wij je inschrijving als lid van Muziekvereniging Constantia per: <i>${e(langeDatum(l.lid_sinds))}</i>. Hieronder tref je de gegevens aan zoals je momenteel bij ons staat ingeschreven. Wil je deze controleren en eventuele onjuistheden per omgaande aan ons doorgeven?</div>
 <div class=rl></div>
-${r('Roepnaam:',l.voornaam)}${r('Achternaam:',l.achternaam)}${r('Adres:',l.adres)}<div><span class=lb>Postcode:</span><i>${e(l.postcode||'')}</i> &nbsp;&nbsp;&nbsp;&nbsp;Woonplaats: <i>${e(l.woonplaats||'')}</i></div>
+${r('Roepnaam:',l.voornaam)}${r('Achternaam:',l.achternaam)}${r('Adres:',l.adres)}<div><span class=lb>Postcode:</span><i>${e(l.postcode||'')}</i>&nbsp;&nbsp;&nbsp;Woonplaats: <i>${e(l.woonplaats||'')}</i></div>
 <div style="margin-top:3.3mm"></div>${r('Tel.nr.:',l.telefoon)}${r('E-mailadres:',l.email)}
 <div style="margin-top:5mm"></div>${r('Geboorte datum:',langeDatum(l.geboortedatum))}
 <div style="margin-top:4.4mm"></div>${r('Instrument:',l.instrument)}
 ${leerling?`<div style="margin-top:4.7mm"></div>${r('Docent:',l.docent)}`:''}
-<div style="margin-top:4.7mm"></div><div style="display:flex"><span class=lb>Opmerkingen:</span><i style="white-space:pre-line;flex:1">${e(opm||'')}</i></div>
+${opm?`<div style="margin-top:4.7mm"></div><div style="display:flex"><span class=lb>Opmerkingen:</span><i style="white-space:pre-line;flex:1">${e(opm)}</i></div>`:''}
 <div style="margin-top:8.7mm">Bijgaand ontvang je ook enkele spelregels die van belang zijn bij de aanvang van het lidmaatschap. Gelieve notitie te nemen van deze documenten. Rest ons je veel (muziek)plezier toe te wensen bij onze vereniging.</div>
 <div style="margin-top:15.1mm">Met vriendelijke groet,<br>Muziekvereniging Constantia, Werkhoven</div></div>
 <div class=vt>Bezoekadres: ${e(K.bezoek)}<br><b>Kijk ook eens op onze website: ${e(K.web)}</b><br>Aangesloten bij de Koninklijke Nederlandse Muziek Organisatie (KNMO)</div></div>`}
