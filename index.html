@@ -366,17 +366,20 @@ function rMutatie(L,van,tot){
  const gb=L.filter(x=>x.actief||x.uitschrijfdatum),zonder=L.filter(x=>!x.actief&&!x.uitschrijfdatum);
  const dat=k=>(a,b)=>(a[k]||'').localeCompare(b[k]||'')||by(a,b);
  const nieuw=gb.filter(x=>x.lid_sinds&&x.lid_sinds>=van&&x.lid_sinds<=tot).sort(dat('lid_sinds'));
- const eind=L.filter(x=>!x.actief&&x.uitschrijfdatum&&x.uitschrijfdatum>=van&&x.uitschrijfdatum<=tot).sort(dat('uitschrijfdatum'));
- const aang=L.filter(x=>!x.actief&&x.uitschrijfdatum&&x.uitschrijfdatum>tot).sort(dat('uitschrijfdatum'));
- const begin=gb.filter(x=>(!x.lid_sinds||x.lid_sinds<van)&&(x.actief||x.uitschrijfdatum>=van)).length;
- const einde=gb.filter(x=>(!x.lid_sinds||x.lid_sinds<=tot)&&(x.actief||x.uitschrijfdatum>tot)).length;
+ const vandaag=new Date().toISOString().slice(0,10);
+ // een ingevulde uitschrijfdatum bepaalt wanneer het lidmaatschap eindigt (ook als het vinkje Ingeschreven nog aan staat)
+ const eind=gb.filter(x=>x.uitschrijfdatum&&x.uitschrijfdatum>=van&&x.uitschrijfdatum<=tot).sort(dat('uitschrijfdatum'));
+ const aang=gb.filter(x=>x.uitschrijfdatum&&x.uitschrijfdatum>vandaag).sort(dat('uitschrijfdatum'));
+ const begin=gb.filter(x=>(!x.lid_sinds||x.lid_sinds<van)&&(!x.uitschrijfdatum||x.uitschrijfdatum>=van)).length;
+ const einde=gb.filter(x=>(!x.lid_sinds||x.lid_sinds<=tot)&&(!x.uitschrijfdatum||x.uitschrijfdatum>tot)).length;
+ const gepl=x=>x.uitschrijfdatum>vandaag?' <i>(nog niet ingegaan)</i>':'';
  const grp=x=>e((x.groepen||[]).join(', ')),nm=x=>e(x.achternaam+', '+x.voornaam);
  const sec=(t,n,hd,rows)=>`<tr class=gh><td colspan=7>${t} (${n})${n?hd+rows:'<tr><td colspan=7><i>Geen</i>'}`;
  return `<h1 class=rt>${NAAM}</h1><h2 class=rs>Mutatieoverzicht leden ${fd(van)} t/m ${fd(tot)}</h2>
 <table style="width:auto;margin-bottom:14px"><tr><td>Aantal leden per ${fd(van)}<td style="text-align:right"><b>${begin}</b><tr><td>Nieuwe leden<td style="text-align:right">+ ${nieuw.length}<tr><td>Beëindigde lidmaatschappen<td style="text-align:right">− ${eind.length}<tr><td><b>Aantal leden per ${fd(tot)}</b><td style="text-align:right;border-top:1px solid #000"><b>${einde}</b></table>
 <table>${sec('Nieuwe leden',nieuw.length,'<tr><th>Lid sinds<th>Lidnr.<th>Naam<th>Instrument<th>Groepen<th><th>',nieuw.map(x=>`<tr><td>${fd(x.lid_sinds)}<td>${x.lidnr}<td>${nm(x)}<td>${e(x.instrument)}<td>${grp(x)}<td><td>`).join(''))}
-${sec('Beëindigde lidmaatschappen',eind.length,'<tr><th>Uitgeschreven per<th>Lidnr.<th>Naam<th>Instrument<th>Groepen<th>Lid sinds<th>Lid geweest',eind.map(x=>`<tr><td>${fd(x.uitschrijfdatum)}<td>${x.lidnr}<td>${nm(x)}<td>${e(x.instrument)}<td>${grp(x)}<td>${fd(x.lid_sinds)}<td>${mnd(x.lid_sinds,x.uitschrijfdatum)}`).join(''))}
-${sec('Aangekondigde beëindigingen na '+fd(tot)+' (nu nog lid)',aang.length,'<tr><th>Uitgeschreven per<th>Lidnr.<th>Naam<th>Instrument<th>Groepen<th>Lid sinds<th>',aang.map(x=>`<tr><td>${fd(x.uitschrijfdatum)}<td>${x.lidnr}<td>${nm(x)}<td>${e(x.instrument)}<td>${grp(x)}<td>${fd(x.lid_sinds)}<td>`).join(''))}</table>
+${sec('Beëindigde lidmaatschappen',eind.length,'<tr><th>Uitgeschreven per<th>Lidnr.<th>Naam<th>Instrument<th>Groepen<th>Lid sinds<th>Lid geweest',eind.map(x=>`<tr><td>${fd(x.uitschrijfdatum)}${gepl(x)}<td>${x.lidnr}<td>${nm(x)}<td>${e(x.instrument)}<td>${grp(x)}<td>${fd(x.lid_sinds)}<td>${mnd(x.lid_sinds,x.uitschrijfdatum)}`).join(''))}
+${sec('Alle leden met een uitschrijfdatum in de toekomst, na '+fd(vandaag)+' (nu nog lid)',aang.length,'<tr><th>Uitgeschreven per<th>Lidnr.<th>Naam<th>Instrument<th>Groepen<th>Lid sinds<th>',aang.map(x=>`<tr><td>${fd(x.uitschrijfdatum)}<td>${x.lidnr}<td>${nm(x)}<td>${e(x.instrument)}<td>${grp(x)}<td>${fd(x.lid_sinds)}<td>`).join(''))}</table>
 ${zonder.length?`<p class=sm style="margin-top:12px">Let op: ${zonder.length} ${zonder.length==1?'lid is':'leden zijn'} uitgeschreven zonder uitschrijfdatum en ${zonder.length==1?'komt':'komen'} niet in dit overzicht voor.</p>`:''}`}
 
 async function vRap(){
